@@ -203,3 +203,78 @@ h1 span { color: #a9e4c2; }
 .desconto-cidade { margin: 0 0 8px; color: #737b76; font-size: .8rem; }
 @media (max-width: 520px) { .pesquisa-descontos button { min-width: 0; padding: 0 12px; } }
 
+/* Pesquisa ligada ao mapa: por cidade ou nome de loja, sem localização automática. */
+.pesquisa-descontos.pesquisa-mapa { display: block; margin: 0 0 16px; padding: 18px 20px; border: 1px solid #e3e6e4; border-radius: 10px; background: #fff; }
+.pesquisa-mapa > label { display: block; margin-bottom: 9px; color: #303632; font-size: .9rem; font-weight: 700; }
+.pesquisa-descontos-campo { display: flex; gap: 9px; }
+.pesquisa-descontos-campo input { min-width: 0; flex: 1; height: 44px; padding: 0 14px; border: 1px solid #d9dedb; border-radius: 6px; background: #fff; color: #202522; font: inherit; }
+.pesquisa-descontos-campo input:focus { outline: 2px solid #aab4ad; outline-offset: 1px; }
+.pesquisa-descontos-campo button { min-width: 112px; padding: 0 16px; border: 0; border-radius: 6px; background: #303a34; color: #fff; font: 600 .85rem 'DM Sans', sans-serif; cursor: pointer; }
+.pesquisa-descontos-campo button:hover { background: #202923; }
+@media (max-width: 520px) { .pesquisa-descontos.pesquisa-mapa { padding: 15px; } .pesquisa-descontos-campo { flex-direction: column; } .pesquisa-descontos-campo button { height: 42px; } }
+.pesquisa-ajuda { margin: 9px 0 0; color: #737b76; font-size: .82rem; }
+
+/* Entrada por tipo de utilizador e filtros de elegibilidade. */
+.acesso { margin: 28px 0 24px; padding: 25px; border: 1px solid var(--linha); border-radius: 12px; background: #fff; }
+.acesso-cabecalho h2 { margin: 5px 0; color: #202522; font: 700 1.5rem 'Manrope', sans-serif; }
+.acesso-cabecalho p, .filtro-perfil > p { margin: 0; color: #737b76; font-size: .9rem; }
+.tipos-utilizador { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+.tipo-utilizador { display: flex; flex-direction: column; gap: 5px; padding: 16px; border: 1px solid #d9dedb; border-radius: 8px; background: #fff; color: #303632; text-align: left; font: inherit; cursor: pointer; }
+.tipo-utilizador:hover, .tipo-utilizador.selecionado { border-color: #303a34; background: #f5f7f5; }
+.tipo-utilizador strong { font-weight: 700; }
+.tipo-utilizador span { color: #737b76; font-size: .82rem; }
+.form-login, .filtro-perfil { max-width: 600px; margin-top: 20px; padding: 18px; border: 1px solid #e3e6e4; border-radius: 8px; }
+.filtro-perfil { width: 100%; max-width: none; }
+.form-login h3 { margin: 0 0 12px; font: 700 1rem 'Manrope', sans-serif; }
+.form-login label { display: block; margin: 10px 0 5px; font-size: .85rem; font-weight: 600; }
+.form-login input { width: 100%; height: 42px; padding: 0 11px; border: 1px solid #d9dedb; border-radius: 5px; font: inherit; }
+.form-login button, .filtro-perfil button { margin-top: 13px; padding: 10px 14px; border: 0; border-radius: 5px; background: #303a34; color: #fff; font: 600 .85rem 'DM Sans', sans-serif; cursor: pointer; }
+.form-login p { margin: 12px 0 0; color: #737b76; font-size: .8rem; }
+.filtro-perfil legend { padding: 0 5px; color: #303632; font-weight: 700; }
+.filtro-perfil > label { display: inline-flex; align-items: center; gap: 7px; margin: 14px 18px 0 0; color: #454d48; font-size: .88rem; }
+.filtro-perfil input { accent-color: #303a34; }
+.acesso.concluido { padding-bottom: 18px; }
+body:not(.utilizador-entrou) .hero, body:not(.utilizador-entrou) .lista-descontos-secao, body:not(.utilizador-entrou) .explorar { display: none; }
+body:not(.utilizador-entrou) .nav-categorias, body:not(.utilizador-entrou) .rodape { display: none; }
+.acesso.comum-ativo .acesso-cabecalho, .acesso.comum-ativo .tipos-utilizador { display: none; }
+.botao-sair { padding: 9px 16px; border: 1px solid #d9dedb; border-radius: 6px; background: #fff; color: #303a34; font: 600 .85rem 'DM Sans', sans-serif; cursor: pointer; }
+.botao-sair:hover { border-color: #303a34; background: #f5f7f5; }
+body:not(.utilizador-entrou) .nav-secoes { display: none; }
+.nav-secoes { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2.2vw, 30px); }
+.nav-secoes a { color: var(--verde); text-decoration: none; font-size: .75rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; white-space: nowrap; }
+.nav-secoes a:hover { color: var(--verde-escuro); text-decoration: underline; text-underline-offset: 4px; }
+.navbar-marca { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.navbar-slogan { margin-top: 3px; color: var(--texto); font-size: .7rem; }
+html { scroll-padding-top: 155px; }
+@media (max-width: 760px) {
+    .navbar { flex-wrap: wrap; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+    .nav-secoes { order: 3; width: 100%; justify-content: flex-start; overflow-x: auto; padding: 4px 0; scrollbar-width: thin; }
+    .nav-secoes a { font-size: .68rem; }
+    html { scroll-padding-top: 145px; }
+}
+@media (max-width: 650px) { .acesso { margin: 20px 0; padding: 18px; } .tipos-utilizador { grid-template-columns: 1fr; gap: 8px; } .tipo-utilizador { padding: 13px; } .filtro-perfil > label { display: flex; margin: 13px 0 0; } }
+.painel-fluxo { margin: 24px 0; padding: 24px; border: 1px solid var(--linha); border-radius: 12px; background: #fff; }
+.painel-fluxo h2 { margin: 5px 0 8px; color: #202522; font: 700 1.45rem 'Manrope', sans-serif; }
+.painel-fluxo > p { color: #737b76; }
+.fluxos-grelha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 17px; }
+.formulario-fluxo { display: flex; flex-direction: column; gap: 7px; padding: 17px; border: 1px solid #e3e6e4; border-radius: 8px; }
+.formulario-fluxo h3, .painel-fluxo > div > h3 { margin: 0 0 7px; color: #303632; font: 700 1rem 'Manrope', sans-serif; }
+.formulario-fluxo label { margin-top: 5px; color: #454d48; font-size: .84rem; font-weight: 600; }
+.formulario-fluxo input, .formulario-fluxo textarea, .formulario-fluxo select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #d9dedb; border-radius: 5px; background: #fff; color: #303632; font: inherit; }
+.formulario-fluxo textarea { min-height: 82px; resize: vertical; }
+.formulario-fluxo button, .pedido-moderacao button { align-self: flex-start; margin-top: 8px; padding: 10px 14px; border: 0; border-radius: 5px; background: #303a34; color: #fff; font: 600 .84rem 'DM Sans', sans-serif; cursor: pointer; }
+.formulario-fluxo > p, .nota-aprovacao { margin: 7px 0 0; color: #737b76; font-size: .84rem; }
+.fila-moderacao { display: grid; gap: 11px; margin-top: 17px; }
+.pedido-moderacao { padding: 16px; border: 1px solid #e3e6e4; border-radius: 8px; }
+.pedido-moderacao h3 { margin: 7px 0 4px; font: 700 .98rem 'Manrope', sans-serif; }
+.pedido-moderacao p { margin: 0; color: #737b76; font-size: .86rem; white-space: pre-wrap; }
+.estado-pedido { color: #737b76; font-size: .72rem; text-transform: uppercase; letter-spacing: .6px; }
+.pedido-moderacao button { margin-right: 8px; }
+.pedido-moderacao button.botao-secundario { border: 1px solid #d9dedb; background: #fff; color: #303632; }
+.titulo-descontos-admin { margin: 25px 0 0; color: #303632; font: 700 1rem 'Manrope', sans-serif; }
+.pedido-moderacao button.botao-remover { background: #9b2c2c; }
+.formulario-fluxo .perfis-desconto { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 2px; padding: 12px; border: 1px solid #d9dedb; border-radius: 6px; }
+.formulario-fluxo .perfis-desconto legend { padding: 0 5px; color: #454d48; font-size: .84rem; font-weight: 600; }
+.formulario-fluxo .perfis-desconto label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+.formulario-fluxo .perfis-desconto input { width: auto; min-height: auto; accent-color: #087f5b; }
+@media (max-width: 650px) { .painel-fluxo { padding: 18px; } .fluxos-grelha { grid-template-columns: 1fr; } }

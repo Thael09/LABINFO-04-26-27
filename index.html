@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f8f6">
-    <title>Poupa + | Vantagens perto de ti</title>
+    <title>Poupa + | Descobre Vantagens e Descontos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,13 @@
 <body>
     <header class="topo">
         <nav class="navbar" aria-label="Navegação principal">
-            <a href="index.html" class="logo" aria-label="Poupa +, início">Poupa <span class="logo-sufixo">+</span></a>
+            <div class="navbar-marca"><a href="index.html" class="logo" aria-label="Poupa +, início">Poupe <span class="logo-sufixo">+</span></a><span class="navbar-slogan">Pequenas vantagens. Grandes poupanças.</span></div>
+            <div class="nav-secoes" aria-label="Navegar pelas secções">
+                <a href="#vantagens">Oportunidades para si</a>
+                <a href="#mapa">Descontos no mapa</a>
+                <a href="#contributos">Área da comunidade</a>
+            </div>
+            <button type="button" id="sair-utilizador" class="botao-sair" hidden>Sair</button>
         </nav>
         <div class="nav-categorias" aria-label="Navegação por categoria">
             <div class="nav-categorias-titulo"><span class="categorias-label">CATEGORIAS</span><strong>Explore os seus interesses</strong></div>
@@ -34,20 +40,75 @@
     <main>
         <section class="hero" aria-labelledby="titulo-principal">
             <div class="hero-texto">
-                <span class="etiqueta">POUPA NAS TUAS COMPRAS</span>
+                <span class="etiqueta">POUPE NAS SUAS COMPRAS</span>
                 <h1 id="titulo-principal">Descobre descontos e vantagens</h1>
-                <p>Encontre descontos e vantagens perto de si.</p>
             </div>
+        </section>
+
+        <section class="acesso" aria-labelledby="titulo-acesso" id="acesso">
+            <div class="acesso-cabecalho"><span class="sobretitulo">BEM-VINDO AO POUPA +</span><h2 id="titulo-acesso">Como quer entrar?</h2><p>Escolha o seu tipo de utilizador para continuar.</p></div>
+            <div class="tipos-utilizador" role="group" aria-label="Tipo de utilizador">
+                <button type="button" class="tipo-utilizador" data-tipo="comum"><strong>Utilizador comum</strong><span>Consultar descontos sem criar conta</span></button>
+                <button type="button" class="tipo-utilizador" data-tipo="parceiro"><strong>Parceiro</strong><span>Acesso reservado com sessão iniciada</span></button>
+                <button type="button" class="tipo-utilizador" data-tipo="administrador"><strong>Administrador</strong><span>Acesso reservado com sessão iniciada</span></button>
+            </div>
+            <form id="form-login" class="form-login" hidden>
+                <h3 id="titulo-login">Iniciar sessão</h3>
+                <label for="email-login">Email</label><input id="email-login" type="email" autocomplete="username" required>
+                <label for="senha-login">Palavra-passe</label><input id="senha-login" type="password" autocomplete="current-password" required>
+                <button type="submit">Iniciar sessão</button>
+                <p id="mensagem-login" role="status">A autenticação de parceiros e administradores requer uma conta.</p>
+            </form>
+            <div id="registo-parceiro" class="painel-fluxo" hidden>
+                <h3>Queres criar uma conta de parceiro?</h3><p>O pedido fica pendente até ser analisado pela administração.</p>
+                <form id="form-conta-parceiro" class="formulario-fluxo">
+                    <label for="nome-negocio">Nome do negócio</label><input id="nome-negocio" name="negocio" required>
+                    <label for="email-negocio">Email do negócio</label><input id="email-negocio" name="email" type="email" required>
+                    <label for="senha-negocio">Definir palavra-passe</label><input id="senha-negocio" name="senha" type="password" minlength="8" autocomplete="new-password" required>
+                    <button type="submit">Pedir criação de conta</button><p id="estado-conta-parceiro" role="status"></p>
+                </form>
+            </div>
+            <fieldset class="filtro-perfil" id="filtro-perfil" hidden>
+                <legend>Filtra por perfil de elegibilidade</legend>
+                <p>Pode escolher mais do que um perfil. Se não preferir nenhum, verá todos os descontos disponíveis.</p>
+                <label><input type="checkbox" name="perfil" value="estudante"> Estudante universitário</label>
+                <label><input type="checkbox" name="perfil" value="senior"> Sénior</label>
+                <label><input type="checkbox" name="perfil" value="professor"> Professor</label>
+                <button type="button" id="limpar-perfis">Ver todos os descontos</button>
+            </fieldset>
+        </section>
+
+        <section id="submissoes-parceiro" class="painel-fluxo" hidden aria-labelledby="titulo-submissoes">
+            <span class="sobretitulo">ÁREA DO PARCEIRO</span><h2 id="titulo-submissoes">Submeter um desconto</h2>
+            <p id="estado-parceiro" class="nota-aprovacao"></p>
+            <form id="form-submissao-parceiro" class="formulario-fluxo" hidden>
+                <label for="parceiro-negocio">Estabelecimento</label><input id="parceiro-negocio" name="negocio" required>
+                <label for="parceiro-cidade">Cidade</label><input id="parceiro-cidade" name="cidade" autocomplete="address-level2" required>
+                <label for="parceiro-categoria">Categoria</label><select id="parceiro-categoria" name="categoria" required><option value="" selected disabled>Escolhe uma categoria</option><option value="alimentacao">Alimentação</option><option value="tecnologia">Tecnologia</option><option value="cultura">Cultura</option><option value="saude">Saúde</option><option value="lazer">Lazer</option><option value="transportes">Transportes</option><option value="moda">Moda</option></select>
+                <label for="parceiro-desconto">Desconto e condições</label><textarea id="parceiro-desconto" name="detalhe" required></textarea>
+                <label for="parceiro-validade">Válido até</label><input id="parceiro-validade" name="validade" type="date" required>
+                <fieldset class="perfis-desconto"><legend>A que perfil se destina?</legend>
+                    <label><input type="checkbox" name="perfil-parceiro" value="todos" checked> Todos</label>
+                    <label><input type="checkbox" name="perfil-parceiro" value="estudante"> Estudante universitário</label>
+                    <label><input type="checkbox" name="perfil-parceiro" value="senior"> Sénior</label>
+                    <label><input type="checkbox" name="perfil-parceiro" value="professor"> Professor</label>
+                </fieldset>
+                <button type="submit">Enviar para aprovação</button>
+            </form>
+        </section>
+
+        <section id="moderacao" class="painel-fluxo" hidden aria-labelledby="titulo-moderacao">
+            <span class="sobretitulo">ÁREA DA ADMINISTRAÇÃO</span><h2 id="titulo-moderacao">Fila de moderação</h2>
+            <p class="nota-aprovacao">Aprova ou rejeita pedidos e encaminha relatos desatualizados para verificação.</p>
+            <div id="fila-moderacao" class="fila-moderacao" aria-live="polite"></div>
+            <h3 class="titulo-descontos-admin">Descontos publicados</h3>
+            <div id="gestao-descontos" class="fila-moderacao"></div>
         </section>
 
         <section class="lista-descontos-secao" id="vantagens" aria-labelledby="titulo-descontos">
             <div class="lista-descontos">
                 <div class="lista-cabecalho"><div><span class="sobretitulo">OPORTUNIDADES PARA SI</span><h2 id="titulo-descontos">Descontos disponíveis</h2></div></div>
-                <form class="pesquisa-descontos" id="pesquisa-descontos" role="search">
-                    <label class="sr-only" for="termo-pesquisa">Pesquisar por cidade ou loja</label>
-                    <input id="termo-pesquisa" type="search" placeholder="Pesquisar por cidade ou loja…" autocomplete="off">
-                    <button type="submit">Pesquisar</button>
-                </form>
+
                 <div class="descontos-grelha" id="lista-descontos"></div>
             </div>
         </section>
@@ -56,8 +117,39 @@
             <div class="secao-topo">
                 <div><span class="sobretitulo">EXPLORE OS DESCONTOS E VANTAGENS NA TUA ZONA</span><h2>Descontos e vantagens no mapa</h2></div>
             </div>
-            <div class="mapa-moldura"><div id="map" aria-label="Mapa interativo de descontos em Portugal"></div><div class="mapa-legenda"><span class="legenda-ponto"></span> Descontos perto de ti</div></div>
+            <form class="pesquisa-descontos pesquisa-mapa" id="pesquisa-descontos" role="search">
+                <label for="termo-pesquisa">Encontre descontos e vantagens perto de si</label>
+                <div class="pesquisa-descontos-campo"><input id="termo-pesquisa" type="search" placeholder="Escreve uma cidade ou o nome de uma loja…" autocomplete="off"><button type="submit">Pesquisar</button></div>
+                <p class="pesquisa-ajuda">O acesso à sua localização é opcional, por isso pode pesquisar por uma cidade manualmente.</p>
+            </form>
+            <div class="mapa-moldura"><div id="map" aria-label="Mapa interativo de descontos em Portugal"></div><div class="mapa-legenda">Descontos perto de ti</div></div>
 
+        </section>
+
+        <section id="contributos" class="painel-fluxo zona-comum" hidden aria-labelledby="titulo-contributos">
+            <span class="sobretitulo">ÁREA DA COMUNIDADE</span><h2 id="titulo-contributos">Ajude - nos a manter os descontos atualizados</h2>
+            <div class="fluxos-grelha">
+                <form id="form-contributo" class="formulario-fluxo">
+                    <h3>Adicionar um desconto</h3><label for="contributo-negocio">Estabelecimento</label><input id="contributo-negocio" name="negocio" required>
+                    <label for="contributo-cidade">Cidade</label><input id="contributo-cidade" name="cidade" autocomplete="address-level2" required>
+                    <label for="contributo-categoria">Categoria</label><select id="contributo-categoria" name="categoria" required><option value="" selected disabled>Escolhe uma categoria</option><option value="alimentacao">Alimentação</option><option value="tecnologia">Tecnologia</option><option value="cultura">Cultura</option><option value="saude">Saúde</option><option value="lazer">Lazer</option><option value="transportes">Transportes</option><option value="moda">Moda</option></select>
+                    <label for="contributo-desconto">Desconto e condições</label><textarea id="contributo-desconto" name="detalhe" required></textarea>
+                    <label for="contributo-validade">Válido até</label><input id="contributo-validade" name="validade" type="date" required>
+                    <fieldset class="perfis-desconto"><legend>A que perfil se destina?</legend>
+                        <label><input type="checkbox" name="perfil-comunidade" value="todos" checked> Todos</label>
+                        <label><input type="checkbox" name="perfil-comunidade" value="estudante"> Estudante universitário</label>
+                        <label><input type="checkbox" name="perfil-comunidade" value="senior"> Sénior</label>
+                        <label><input type="checkbox" name="perfil-comunidade" value="professor"> Professor</label>
+                    </fieldset>
+                    <button type="submit">Enviar para aprovação</button>
+                </form>
+                <form id="form-validade" class="formulario-fluxo">
+                    <h3>Confirmar validade ou reportar alteração</h3><label for="desconto-reportado">Desconto</label><select id="desconto-reportado" name="desconto" required></select>
+                    <label for="estado-reportado">Informação</label><select id="estado-reportado" name="estado"><option value="valido">Continua válido</option><option value="desatualizado">Parece desatualizado</option></select>
+                    <label for="detalhe-reportado">Nota (opcional)</label><textarea id="detalhe-reportado" name="detalhe"></textarea>
+                    <button type="submit">Enviar para verificação</button>
+                </form>
+            </div><p class="nota-aprovacao" id="estado-contributos" role="status">Todas as alterações feitas neste espaço ficam pendentes até uma aprovação por parte da administração.</p>
         </section>
     </main>
 
@@ -68,13 +160,19 @@
             <div class="rodape-coluna"><h2>Sobre</h2><a href="#">Sobre nós</a><a href="#">Contactos</a><a href="#">Privacidade</a><a href="#">Termos e condições</a></div>
             <div class="rodape-coluna contacto"><h2>Fala connosco</h2><a href="mailto:geral@poupa-mais.pt">geral@poupa-mais.pt</a><p>Aveiro, Portugal</p></div>
         </div>
-        <div class="rodape-base"><span>© 2026 Poupa +. Todos os direitos reservados.</span><span>Feito para poupar, em Portugal <b>♡</b></span></div>
+        <div class="rodape-base"><span>© 2026 Poupa +. Todos os direitos reservados.</span></div>
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="script.js"></script>
 </body>
 </html>
+
+
+
+
+
+
 
 
 
