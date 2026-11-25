@@ -1,4 +1,4 @@
-// ===== MAPA LIMITADO A PORTUGAL =====
+﻿// ===== MAPA LIMITADO A PORTUGAL =====
 
 // Limites aproximados de Portugal Continental (sudoeste, nordeste)
 const limitesPortugal = L.latLngBounds(
@@ -19,56 +19,105 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 
-// ===== MARCADOR DE EXEMPLO =====
+// ===== LOCAIS COM CATEGORIA =====
 
-L.marker([40.6405, -8.6538])
-    .addTo(map)
-    .bindPopup('<b>Exemplo</b><br>Desconto de 10% para estudantes.')
-    .openPopup();
+const locais = [
+    { nome: "Restaurante Exemplo", cidade: "Aveiro", lat: 40.6405, lng: -8.6538, categoria: "alimentacao", desconto: "10% de desconto", publico: "Estudantes" },
+    { nome: "Loja de Informática", cidade: "Aveiro", lat: 40.6430, lng: -8.6500, categoria: "tecnologia", desconto: "15% de desconto", publico: "Titulares do Cartão Jovem" },
+    { nome: "Museu Exemplo", cidade: "Aveiro", lat: 40.6380, lng: -8.6570, categoria: "cultura", desconto: "Entrada gratuita aos domingos", publico: "Todas as pessoas" }
+];
+const nomesCategorias = {
+    alimentacao: 'Alimentação', tecnologia: 'Tecnologia', cultura: 'Cultura',
+    saude: 'Saúde', lazer: 'Lazer', transportes: 'Transportes', moda: 'Moda'
+};
+const listaDescontos = document.getElementById('lista-descontos');
 
+const campoPesquisa = document.getElementById('termo-pesquisa');
+let categoriaAtiva = 'todos';
 
-// ===== LOCALIZAÇÃO DO UTILIZADOR EM TEMPO REAL =====
+function normalizar(texto) {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
 
-let marcadorUtilizador = null;
-let circuloPrecisao = null;
+const marcadores = locais.map(local => ({
+    local,
+    marker: L.marker([local.lat, local.lng]).bindPopup(`<b>${local.nome}</b><br>${local.desconto}<br>Disponível para: ${local.publico}`)
+}));
 
-function atualizarPosicao(pos) {
-    const latlng = [pos.coords.latitude, pos.coords.longitude];
-    const raio = pos.coords.accuracy;
+function atualizarResultados() {
+    const termo = normalizar(campoPesquisa.value);
+    const resultados = locais.filter(local => {
+        const correspondeCategoria = categoriaAtiva === 'todos' || local.categoria === categoriaAtiva;
+        const correspondePesquisa = !termo || normalizar(`${local.nome} ${local.cidade}`).includes(termo);
+        return correspondeCategoria && correspondePesquisa;
+    });
 
-    if (marcadorUtilizador) {
-        // Já existe: só atualiza a posição
-        marcadorUtilizador.setLatLng(latlng);
-        circuloPrecisao.setLatLng(latlng).setRadius(raio);
-    } else {
-        // Primeira vez: cria o marcador e o círculo de precisão
-        marcadorUtilizador = L.marker(latlng).addTo(map).bindPopup('Estás aqui');
-        circuloPrecisao = L.circle(latlng, { radius: raio }).addTo(map);
+    listaDescontos.replaceChildren();
+    resultados.forEach(local => {
+        const cartao = document.createElement('article');
+        cartao.className = 'desconto-cartao';
+        const categoria = document.createElement('div');
+        categoria.className = 'desconto-categoria';
+        categoria.textContent = nomesCategorias[local.categoria] || local.categoria;
+        const loja = document.createElement('h3');
+        loja.textContent = local.nome;
+        const cidade = document.createElement('p');
+        cidade.className = 'desconto-cidade';
+        cidade.textContent = local.cidade;
+        const oferta = document.createElement('p');
+        oferta.className = 'desconto-valor';
+        oferta.textContent = local.desconto;
+        const aplicavel = document.createElement('p');
+        aplicavel.className = 'desconto-publico';
+        const rotulo = document.createElement('span');
+        rotulo.textContent = 'Disponível para';
+        const publico = document.createElement('strong');
+        publico.textContent = local.publico;
+        aplicavel.append(rotulo, publico);
+        cartao.append(categoria, loja, cidade, oferta, aplicavel);
+        listaDescontos.appendChild(cartao);
+    });
+    const locaisVisiveis = new Set(resultados);
+    marcadores.forEach(({ local, marker }) => {
+        if (locaisVisiveis.has(local)) marker.addTo(map);
+        else map.removeLayer(marker);
+    });
+
+    if (termo && resultados.length) {
+        const pesquisaCidade = termo.length >= 3 && resultados.some(local => normalizar(local.cidade).includes(termo));
+        if (pesquisaCidade) {
+            const centro = [
+                resultados.reduce((soma, local) => soma + local.lat, 0) / resultados.length,
+                resultados.reduce((soma, local) => soma + local.lng, 0) / resultados.length
+            ];
+            map.setView(centro, 12);
+        } else if (resultados.length === 1) {
+            map.setView([resultados[0].lat, resultados[0].lng], 15);
+            marcadores.find(item => item.local === resultados[0]).marker.openPopup();
+        }
     }
 }
 
-function erroLocalizacao(err) {
-    // 1 = sem permissão, 2 = posição indisponível, 3 = timeout
-    console.warn('Erro de localização (' + err.code + '): ' + err.message);
+function filtrarCategoria(categoria) {
+    categoriaAtiva = categoria;
+    atualizarResultados();
 }
 
-if ('geolocation' in navigator) {
-    // 1) Posição rápida e aproximada
-    navigator.geolocation.getCurrentPosition(
-        function (pos) {
-            atualizarPosicao(pos);
-            marcadorUtilizador.openPopup();
+filtrarCategoria('todos');
 
-            // 2) Depois, seguimento em tempo real
-            navigator.geolocation.watchPosition(atualizarPosicao, erroLocalizacao, {
-                enableHighAccuracy: false,
-                timeout: 60000,
-                maximumAge: 30000
-            });
-        },
-        erroLocalizacao,
-        { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
-    );
-} else {
-    console.warn('Este browser não suporta geolocalização.');
-}
+document.querySelectorAll('.categorias a').forEach(link => {
+    link.addEventListener('click', function (evento) {
+        evento.preventDefault();
+        document.querySelector('.categorias a.ativa')?.classList.remove('ativa');
+        this.classList.add('ativa');
+        filtrarCategoria(this.dataset.categoria);
+    });
+});
+
+document.getElementById('pesquisa-descontos').addEventListener('submit', evento => evento.preventDefault());
+campoPesquisa.addEventListener('input', atualizarResultados);
+
+
+
+
+
