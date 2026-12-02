@@ -1,0 +1,11 @@
+    pwd
+    cd ~/Documents/Projeto-Laborat-rios-Inform-tica
+    touch A-141377-notas.txt
+    mkdir js css
+    cd js
+    echo "//ficheiro de script" > script.js
+    cat script.js
+    touch ../css/style.css
+    ls ../css
+    cd ..
+    pwd
