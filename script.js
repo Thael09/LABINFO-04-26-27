@@ -388,17 +388,26 @@ async function carregarDescontos() {
             };
         });
 
+    // Mantém os descontos fixos com múltiplos pontos ou link oficial (como a CP)
+    const fixosEspeciais = locais.filter(l => Array.isArray(l.pontos) || l.link);
     locais.length = 0;
-    locais.push(...novos);
+    locais.push(...novos, ...fixosEspeciais);
 
     marcadores.forEach(item => item.marker.remove());
     marcadores.length = 0;
-    marcadores.push(...locais.map(local => ({
-        local,
-        marker: L.marker([local.lat, local.lng]).bindPopup(
-            `<b>${escaparHtml(local.nome)}</b><br>${escaparHtml(local.desconto)}<br>Disponível para: ${escaparHtml(local.publico)}`
-        )
-    })));
+    marcadores.push(...locais.flatMap(local => {
+        const listaPontos = local.pontos || [{ nome: local.nome, cidade: local.cidade, lat: local.lat, lng: local.lng }];
+        return listaPontos.map(ponto => ({
+            local,
+            ponto,
+            marker: L.marker([ponto.lat, ponto.lng]).bindPopup(
+                `<b>${escaparHtml(local.nome)}</b>` +
+                (ponto.nome !== local.nome ? `<br><i>${escaparHtml(ponto.nome)} (${escaparHtml(ponto.cidade)})</i>` : '') +
+                `<br>${escaparHtml(local.desconto)}<br>Disponível para: ${escaparHtml(local.publico)}` +
+                (local.link ? `<br><a href="${local.link}" target="_blank" rel="noopener noreferrer">Ver desconto oficial ↗</a>` : '')
+            )
+        }));
+    }));
 
     document.getElementById('desconto-reportado').replaceChildren(...locais.map(local => {
         const opcao = document.createElement('option');
