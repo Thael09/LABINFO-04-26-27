@@ -16,7 +16,7 @@
         <nav class="navbar" aria-label="Navegação principal">
             <div class="navbar-marca"><a href="index.html" class="logo" aria-label="Poupa +, início">Poupe <span class="logo-sufixo">+</span></a><span class="navbar-slogan">Pequenas vantagens. Grandes poupanças.</span></div>
             <div class="nav-secoes" aria-label="Navegar pelas secções">
-                <a href="#vantagens">Oportunidades para si</a>
+                <a href="#vantagens">Oportunidades para si  </a>
                 <a href="#mapa">Descontos no mapa</a>
                 <a href="#contributos">Área da comunidade</a>
             </div>
@@ -152,7 +152,6 @@
             </div><p class="nota-aprovacao" id="estado-contributos" role="status">Todas as alterações feitas neste espaço ficam pendentes até uma aprovação por parte da administração.</p>
         </section>
     </main>
-
     <footer class="rodape" id="sobre">
         <div class="rodape-conteudo">
             <div class="rodape-marca"><a href="index.html" class="logo">Poupa <span class="logo-sufixo">+</span></a><p>Pequenas vantagens. Grandes poupanças.</p></div>
@@ -165,6 +164,12 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.poupaSupabase = window.supabase.createClient(
+    'https://kzywidwarxqpmelajaqj.supabase.co',
+    'sb_publishable_XqDEKZvX18LeE0nuqDX1Ig_ti-tfX8m'
+  );
+</script>
     <script src="script.js"></script>
 </body>
 </html>
