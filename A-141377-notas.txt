@@ -1,0 +1,22 @@
+NOME: Thael Maciel
+NMEC: 123456
+
+mkdir js css
+cd js
+echo "//ficheiro de script" > script.js
+touch ../css/style.css
+cd ..
+pwd
+history > cmdsTarefa2.txt
+git add .
+git commit -m "2ª tarefa concluída: pastas js e css criadas."
+git push origin main
+
+touch index.html
+git add index.html
+git commit -m "3ª tarefa: index.html com Bootstrap 5.3.9"
+git push origin main
+
+git add index.html
+git commit -m "Tarefa 4 concluida"
+git push origin main
