@@ -28,17 +28,27 @@ const locais = [
     { nome: "Loja de Informática", cidade: "Aveiro", lat: 40.6430, lng: -8.6500, categoria: "tecnologia", desconto: "15% de desconto", publico: "Todas as pessoas", perfis: [] },
     { nome: "Museu Exemplo", cidade: "Aveiro", lat: 40.6380, lng: -8.6570, categoria: "cultura", desconto: "Entrada gratuita aos domingos", publico: "Séniores e professores", perfis: ["senior", "professor"] },
     { 
-        nome: "CP - Comboios de Portugal (Estação de Aveiro)", 
-        cidade: "Aveiro", 
-        lat: 40.6434, 
-        lng: -8.6408, 
+        nome: "CP - Comboios de Portugal", 
+        cidade: "Portugal (Várias estações)", 
+        pontos: [
+            { nome: "Estação de Aveiro", cidade: "Aveiro", lat: 40.6434, lng: -8.6408 },
+            { nome: "Estação de São Bento", cidade: "Porto", lat: 41.1456, lng: -8.6109 },
+            { nome: "Estação de Campanhã", cidade: "Porto", lat: 41.1489, lng: -8.5856 },
+            { nome: "Estação de Coimbra-B", cidade: "Coimbra", lat: 40.2241, lng: -8.4408 },
+            { nome: "Estação do Oriente", cidade: "Lisboa", lat: 38.7678, lng: -9.0992 },
+            { nome: "Estação de Santa Apolónia", cidade: "Lisboa", lat: 38.7138, lng: -9.1223 },
+            { nome: "Estação de Braga", cidade: "Braga", lat: 41.5484, lng: -8.4345 },
+            { nome: "Estação de Faro", cidade: "Faro", lat: 37.0185, lng: -7.9398 }
+        ],
         categoria: "transportes", 
         desconto: "25% Jovens (até 25 anos) · 50% Séniores (+65)", 
         publico: "Estudantes universitários e séniores", 
         perfis: ["estudante", "senior"],
         link: "https://www.cp.pt/info/etarios"
-    }
+    },
 ];
+
+
 const nomesCategorias = {
     alimentacao: 'Alimentação', tecnologia: 'Tecnologia', cultura: 'Cultura',
     saude: 'Saúde', lazer: 'Lazer', transportes: 'Transportes', moda: 'Moda'
@@ -115,13 +125,19 @@ function normalizar(texto) {
     return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-const marcadores = locais.map(local => ({
-    local,
-    marker: L.marker([local.lat, local.lng]).bindPopup(
-        `<b>${local.nome}</b><br>${local.desconto}<br>Disponível para: ${local.publico}` +
-        (local.link ? `<br><a href="${local.link}" target="_blank" rel="noopener noreferrer">Ver desconto oficial ↗</a>` : '')
-    )
-}));
+const marcadores = locais.flatMap(local => {
+    const listaPontos = local.pontos || [{ nome: local.nome, cidade: local.cidade, lat: local.lat, lng: local.lng }];
+    return listaPontos.map(ponto => ({
+        local,
+        ponto,
+        marker: L.marker([ponto.lat, ponto.lng]).bindPopup(
+            `<b>${local.nome}</b>` +
+            (ponto.nome !== local.nome ? `<br><i>${ponto.nome} (${ponto.cidade})</i>` : '') +
+            `<br>${local.desconto}<br>Disponível para: ${local.publico}` +
+            (local.link ? `<br><a href="${local.link}" target="_blank" rel="noopener noreferrer">Ver desconto oficial ↗</a>` : '')
+        )
+    }));
+});
 
 function atualizarResultados() {
     const termo = normalizar(campoPesquisa.value);
@@ -129,7 +145,8 @@ function atualizarResultados() {
     const resultados = locais.filter(local => {
         if (descontosRemovidos.has(`local:${local.nome}`)) return false;
         const correspondeCategoria = categoriaAtiva === 'todos' || local.categoria === categoriaAtiva;
-        const correspondePesquisa = !termo || normalizar(`${local.nome} ${local.cidade}`).includes(termo);
+        const cidadesExtras = local.pontos ? local.pontos.map(p => `${p.nome} ${p.cidade}`).join(' ') : '';
+        const correspondePesquisa = !termo || normalizar(`${local.nome} ${local.cidade} ${cidadesExtras}`).includes(termo);
         const correspondePerfil = !selecionados.length || !local.perfis.length || local.perfis.some(perfil => selecionados.includes(perfil));
         return correspondeCategoria && correspondePesquisa && correspondePerfil;
     });
@@ -167,7 +184,7 @@ function atualizarResultados() {
             botaoLink.textContent = 'Aceder à página oficial ↗';
             cartao.append(botaoLink);
         }
-        
+
         listaDescontos.appendChild(cartao);
     });
     const publicados = filaModeracao.filter(pedido => pedido.estado === 'aprovado' && ['desconto-comunidade', 'parceiro-desconto', 'parceiro-estabelecimento'].includes(pedido.tipo) && !descontosRemovidos.has(`pedido:${pedido.id}`));
@@ -199,16 +216,20 @@ function atualizarResultados() {
     });
 
     if (termo && resultados.length) {
-        const pesquisaCidade = termo.length >= 3 && resultados.some(local => normalizar(local.cidade).includes(termo));
-        if (pesquisaCidade) {
+        const pontosVisiveis = resultados.flatMap(local => 
+            local.pontos || [{ nome: local.nome, cidade: local.cidade, lat: local.lat, lng: local.lng }]
+        );
+        const pontosDaCidade = pontosVisiveis.filter(p => normalizar(p.cidade).includes(termo));
+
+        if (termo.length >= 3 && pontosDaCidade.length) {
             const centro = [
-                resultados.reduce((soma, local) => soma + local.lat, 0) / resultados.length,
-                resultados.reduce((soma, local) => soma + local.lng, 0) / resultados.length
+                pontosDaCidade.reduce((soma, p) => soma + p.lat, 0) / pontosDaCidade.length,
+                pontosDaCidade.reduce((soma, p) => soma + p.lng, 0) / pontosDaCidade.length
             ];
             map.setView(centro, 12);
-        } else if (resultados.length === 1) {
-            map.setView([resultados[0].lat, resultados[0].lng], 15);
-            marcadores.find(item => item.local === resultados[0]).marker.openPopup();
+        } else if (pontosVisiveis.length === 1) {
+            map.setView([pontosVisiveis[0].lat, pontosVisiveis[0].lng], 15);
+            marcadores.find(item => item.local === resultados[0])?.marker.openPopup();
         }
     }
 }
@@ -367,17 +388,26 @@ async function carregarDescontos() {
             };
         });
 
+    // Mantém os descontos fixos com múltiplos pontos ou link oficial (como a CP)
+    const fixosEspeciais = locais.filter(l => Array.isArray(l.pontos) || l.link);
     locais.length = 0;
-    locais.push(...novos);
+    locais.push(...novos, ...fixosEspeciais);
 
     marcadores.forEach(item => item.marker.remove());
     marcadores.length = 0;
-    marcadores.push(...locais.map(local => ({
-        local,
-        marker: L.marker([local.lat, local.lng]).bindPopup(
-            `<b>${escaparHtml(local.nome)}</b><br>${escaparHtml(local.desconto)}<br>Disponível para: ${escaparHtml(local.publico)}`
-        )
-    })));
+    marcadores.push(...locais.flatMap(local => {
+        const listaPontos = local.pontos || [{ nome: local.nome, cidade: local.cidade, lat: local.lat, lng: local.lng }];
+        return listaPontos.map(ponto => ({
+            local,
+            ponto,
+            marker: L.marker([ponto.lat, ponto.lng]).bindPopup(
+                `<b>${escaparHtml(local.nome)}</b>` +
+                (ponto.nome !== local.nome ? `<br><i>${escaparHtml(ponto.nome)} (${escaparHtml(ponto.cidade)})</i>` : '') +
+                `<br>${escaparHtml(local.desconto)}<br>Disponível para: ${escaparHtml(local.publico)}` +
+                (local.link ? `<br><a href="${local.link}" target="_blank" rel="noopener noreferrer">Ver desconto oficial ↗</a>` : '')
+            )
+        }));
+    }));
 
     document.getElementById('desconto-reportado').replaceChildren(...locais.map(local => {
         const opcao = document.createElement('option');
