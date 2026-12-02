@@ -1,4 +1,6 @@
-﻿// ===== MAPA LIMITADO A PORTUGAL =====
+﻿const SUPABASE_URL = 'https://jcytpvnxtxwoyzevjqbd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_1ECa2h7Cn4EkrgNgLncGbg_GBMVD_E2';
+const clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Limites aproximados de Portugal Continental (sudoeste, nordeste)
 const limitesPortugal = L.latLngBounds(
@@ -329,6 +331,65 @@ document.querySelectorAll('.perfis-desconto').forEach(grupo => {
         if (!caixas.some(caixa => caixa.checked)) todos.checked = true;
     });
 });
+
+const nomesPerfis = { estudante: 'Estudantes universitários', senior: 'Séniores', professor: 'Professores' };
+
+function escaparHtml(texto) {
+    return String(texto ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function carregarDescontos() {
+    const { data, error } = await clienteSupabase
+        .from('descontos')
+        .select('nome, cidade, lat, lng, categoria_id, detalhe, descontos_perfis(perfil_id)')
+        .eq('estado', 'aprovado');
+
+    if (error || !data?.length) {
+        console.error('Supabase:', error);
+        return; // mantém a lista fixa
+    }
+
+    const novos = data
+        .filter(d => d.lat !== null && d.lng !== null)
+        .map(d => {
+            const perfisDoDesconto = d.descontos_perfis.map(p => p.perfil_id);
+            return {
+                nome: d.nome,
+                cidade: d.cidade,
+                lat: d.lat,
+                lng: d.lng,
+                categoria: d.categoria_id,
+                desconto: d.detalhe,
+                publico: perfisDoDesconto.length
+                    ? perfisDoDesconto.map(p => nomesPerfis[p] || p).join(', ')
+                    : 'Todas as pessoas',
+                perfis: perfisDoDesconto
+            };
+        });
+
+    locais.length = 0;
+    locais.push(...novos);
+
+    marcadores.forEach(item => item.marker.remove());
+    marcadores.length = 0;
+    marcadores.push(...locais.map(local => ({
+        local,
+        marker: L.marker([local.lat, local.lng]).bindPopup(
+            `<b>${escaparHtml(local.nome)}</b><br>${escaparHtml(local.desconto)}<br>Disponível para: ${escaparHtml(local.publico)}`
+        )
+    })));
+
+    document.getElementById('desconto-reportado').replaceChildren(...locais.map(local => {
+        const opcao = document.createElement('option');
+        opcao.value = local.nome;
+        opcao.textContent = local.nome;
+        return opcao;
+    }));
+
+    atualizarResultados();
+}
+
+carregarDescontos();
 
 
 
