@@ -24,7 +24,18 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 const locais = [
     { nome: "Restaurante Exemplo", cidade: "Aveiro", lat: 40.6405, lng: -8.6538, categoria: "alimentacao", desconto: "10% de desconto", publico: "Estudantes universitários", perfis: ["estudante"] },
     { nome: "Loja de Informática", cidade: "Aveiro", lat: 40.6430, lng: -8.6500, categoria: "tecnologia", desconto: "15% de desconto", publico: "Todas as pessoas", perfis: [] },
-    { nome: "Museu Exemplo", cidade: "Aveiro", lat: 40.6380, lng: -8.6570, categoria: "cultura", desconto: "Entrada gratuita aos domingos", publico: "Séniores e professores", perfis: ["senior", "professor"] }
+    { nome: "Museu Exemplo", cidade: "Aveiro", lat: 40.6380, lng: -8.6570, categoria: "cultura", desconto: "Entrada gratuita aos domingos", publico: "Séniores e professores", perfis: ["senior", "professor"] },
+    { 
+        nome: "CP - Comboios de Portugal (Estação de Aveiro)", 
+        cidade: "Aveiro", 
+        lat: 40.6434, 
+        lng: -8.6408, 
+        categoria: "transportes", 
+        desconto: "25% Jovens (até 25 anos) · 50% Séniores (+65)", 
+        publico: "Estudantes universitários e séniores", 
+        perfis: ["estudante", "senior"],
+        link: "https://www.cp.pt/info/etarios"
+    }
 ];
 const nomesCategorias = {
     alimentacao: 'Alimentação', tecnologia: 'Tecnologia', cultura: 'Cultura',
@@ -104,7 +115,10 @@ function normalizar(texto) {
 
 const marcadores = locais.map(local => ({
     local,
-    marker: L.marker([local.lat, local.lng]).bindPopup(`<b>${local.nome}</b><br>${local.desconto}<br>Disponível para: ${local.publico}`)
+    marker: L.marker([local.lat, local.lng]).bindPopup(
+        `<b>${local.nome}</b><br>${local.desconto}<br>Disponível para: ${local.publico}` +
+        (local.link ? `<br><a href="${local.link}" target="_blank" rel="noopener noreferrer">Ver desconto oficial ↗</a>` : '')
+    )
 }));
 
 function atualizarResultados() {
@@ -141,6 +155,17 @@ function atualizarResultados() {
         publico.textContent = local.publico;
         aplicavel.append(rotulo, publico);
         cartao.append(categoria, loja, cidade, oferta, aplicavel);
+
+        if (local.link) {
+            const botaoLink = document.createElement('a');
+            botaoLink.href = local.link;
+            botaoLink.target = '_blank';
+            botaoLink.rel = 'noopener noreferrer';
+            botaoLink.className = 'desconto-link';
+            botaoLink.textContent = 'Aceder à página oficial ↗';
+            cartao.append(botaoLink);
+        }
+        
         listaDescontos.appendChild(cartao);
     });
     const publicados = filaModeracao.filter(pedido => pedido.estado === 'aprovado' && ['desconto-comunidade', 'parceiro-desconto', 'parceiro-estabelecimento'].includes(pedido.tipo) && !descontosRemovidos.has(`pedido:${pedido.id}`));

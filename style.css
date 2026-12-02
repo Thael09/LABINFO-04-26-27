@@ -278,3 +278,18 @@ html { scroll-padding-top: 155px; }
 .formulario-fluxo .perfis-desconto label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
 .formulario-fluxo .perfis-desconto input { width: auto; min-height: auto; accent-color: #087f5b; }
 @media (max-width: 650px) { .painel-fluxo { padding: 18px; } .fluxos-grelha { grid-template-columns: 1fr; } }
+.desconto-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: var(--verde-claro);
+    color: var(--verde-escuro);
+    text-decoration: none;
+    font-size: .8rem;
+    font-weight: 700;
+    transition: background .18s;
+}
+.desconto-link:hover {
+    background: #d0ebdc;
+}
